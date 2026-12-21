@@ -139,13 +139,87 @@ const buttons = products.map((p, k) => {
   return el;
 });
 
-const petals = Array.from({ length: 20 }, () => {
+const petals = Array.from({ length: 26 }, (_, k) => {
   const el = document.createElement('div');
-  el.className = 'leafFlight';
+  const depthClass = k < 9 ? 'depth-back' : k < 19 ? 'depth-mid' : 'depth-front';
+  el.className = 'leafFlight ' + depthClass;
   el.setAttribute('aria-hidden', 'true');
   hero.append(el);
   return el;
 });
+
+const heroBokehSpecs = [
+  { back: true,  x: 41, y: 17, sz: 46, blur: 5.2, op: 0.36, leaf: true,  dur: 12, del: -2, dx: 14, dy: -18, r0: -26, r1: 6,   r2: 22 },
+  { back: true,  x: 84, y: 24, sz: 58, blur: 6.8, op: 0.40, leaf: false, dur: 14, del: -6, dx: -16, dy: 20, r0: 18,  r1: -10, r2: 30 },
+  { back: true,  x: 47, y: 66, sz: 42, blur: 4.8, op: 0.34, leaf: true,  dur: 11, del: -4, dx: 12, dy: 16,  r0: 32,  r1: 8,   r2: -14 },
+  { back: true,  x: 79, y: 65, sz: 52, blur: 5.8, op: 0.36, leaf: false, dur: 13, del: -8, dx: -14, dy: -16, r0: -18, r1: 14, r2: -6 },
+  { back: true,  x: 29, y: 15, sz: 36, blur: 6.2, op: 0.26, leaf: false, dur: 15, del: -5, dx: 10, dy: 14,  r0: 12,  r1: -16, r2: 20 },
+  { back: false, x: 43, y: 44, sz: 64, blur: 7.8, op: 0.44, leaf: false, dur: 13, del: -3, dx: 18, dy: -22, r0: -22, r1: 10,  r2: 28 },
+  { back: false, x: 88, y: 47, sz: 74, blur: 8.8, op: 0.42, leaf: true,  dur: 16, del: -9, dx: -18, dy: 18, r0: 24,  r1: -8,  r2: -24 },
+  { back: false, x: 54, y: 19, sz: 42, blur: 5.4, op: 0.38, leaf: false, dur: 10, del: -1, dx: 14, dy: 15,  r0: -12, r1: 18,  r2: 4 },
+  { back: false, x: 72, y: 73, sz: 60, blur: 7.2, op: 0.40, leaf: false, dur: 14, del: -7, dx: -15, dy: -18, r0: 28, r1: -6,  r2: 16 }
+];
+
+const stageBokehSpecs = [
+  { back: true,  x: 11, y: 22, sz: 46, blur: 5.2, op: 0.36, leaf: true,  dur: 12, del: -3, dx: 12, dy: -16, r0: -24, r1: 8,  r2: 20 },
+  { back: true,  x: 82, y: 19, sz: 52, blur: 6.0, op: 0.38, leaf: false, dur: 14, del: -7, dx: -14, dy: 18, r0: 20,  r1: -8, r2: 26 },
+  { back: true,  x: 15, y: 72, sz: 44, blur: 5.6, op: 0.34, leaf: false, dur: 13, del: -5, dx: 14, dy: 14,  r0: 14,  r1: -12, r2: 18 },
+  { back: false, x: 85, y: 63, sz: 66, blur: 8.2, op: 0.44, leaf: false, dur: 15, del: -2, dx: -16, dy: -18, r0: -18, r1: 12, r2: -10 },
+  { back: false, x: 7,  y: 49, sz: 58, blur: 7.6, op: 0.40, leaf: true,  dur: 14, del: -8, dx: 15, dy: -14, r0: 26,  r1: -6, r2: -22 },
+  { back: false, x: 73, y: 13, sz: 38, blur: 4.8, op: 0.35, leaf: false, dur: 11, del: -4, dx: -10, dy: 15, r0: -14, r1: 16, r2: 6 }
+];
+
+const bokehRegistry = new WeakMap();
+function floralPaletteFor(k) {
+  const mixed = { 16: ['#f4acbe', '#b59ada', '#ffcc6a'], 94: ['#e52c67', '#ff7625', '#ffc928'] };
+  const raw = products[k][4];
+  const [h, s, l] = rgbToHsl(...hexToRgb(raw));
+  const isFoliageOnly = (h >= 62 && h <= 165 && l < 0.72) || [24, 25, 26, 28, 29, 30, 31, 32, 34, 35, 36, 37, 38, 54, 55, 68, 69, 70, 71, 72, 74, 76, 78, 79, 81, 82, 83, 85, 86, 87, 88, 89, 90].includes(k);
+  const isWhiteFlower = l > 0.85 || (s < 0.14 && l > 0.74);
+  const bloomCols = mixed[k] || (isWhiteFlower ? ['#f6f2e4', '#e8eadc', '#efe9d8'] : [raw]);
+  const leafCol = isFoliageOnly ? (l > 0.72 ? '#7d9870' : raw) : (isWhiteFlower ? '#738f68' : '#4f7344');
+  return { bloomCols, leafCol, isFoliageOnly };
+}
+
+function updateBokeh(host, k, specs) {
+  if (!host) return;
+  let nodes = bokehRegistry.get(host);
+  if (!nodes) {
+    const backLayer = document.createElement('div');
+    backLayer.className = 'bokehLayer back';
+    backLayer.setAttribute('aria-hidden', 'true');
+    const frontLayer = document.createElement('div');
+    frontLayer.className = 'bokehLayer';
+    frontLayer.setAttribute('aria-hidden', 'true');
+    nodes = specs.map((sp, i) => {
+      const el = document.createElement('div');
+      el.className = 'bokehLeaf' + (i % 3 === 1 ? ' is-wide' : '');
+      el.style.setProperty('--x', sp.x + '%');
+      el.style.setProperty('--y', sp.y + '%');
+      el.style.setProperty('--sz', sp.sz + 'px');
+      el.style.setProperty('--blur', sp.blur + 'px');
+      el.style.setProperty('--op', String(sp.op));
+      el.style.setProperty('--dur', sp.dur + 's');
+      el.style.setProperty('--del', sp.del + 's');
+      el.style.setProperty('--dx', sp.dx + 'px');
+      el.style.setProperty('--dy', sp.dy + 'px');
+      el.style.setProperty('--r0', sp.r0 + 'deg');
+      el.style.setProperty('--r1', sp.r1 + 'deg');
+      el.style.setProperty('--r2', sp.r2 + 'deg');
+      (sp.back ? backLayer : frontLayer).append(el);
+      return { el, sp };
+    });
+    host.append(backLayer, frontLayer);
+    bokehRegistry.set(host, nodes);
+  }
+  const { bloomCols, leafCol, isFoliageOnly } = floralPaletteFor(k);
+  nodes.forEach(({ el, sp }, i) => {
+    const asLeaf = isFoliageOnly ? (i % 4 !== 0) : sp.leaf;
+    el.classList.toggle('is-leaf', asLeaf);
+    el.style.setProperty('--bloom', bloomCols[i % bloomCols.length]);
+    el.style.setProperty('--leaf-col', leafCol);
+  });
+}
 
 function go(n) {
   const next = (n + products.length) % products.length;
@@ -184,6 +258,7 @@ function go(n) {
   }
   description.textContent = desc;
   hero.style.setProperty('--paper', '#' + bg);
+  updateBokeh(hero, index, heroBokehSpecs);
   document.querySelectorAll('.haze').forEach(el => { el.innerHTML = pic(index); });
   buttons.forEach((b, k) => b.setAttribute('aria-pressed', String(k === index)));
 
@@ -228,32 +303,51 @@ function go(n) {
 }
 
 function gust(next, dir, target = hero) {
-  const mixed = { 16: ['#f4acbe', '#b59ada', '#ffcc6a'], 94: ['#e52c67', '#ff7625', '#ffc928'] };
+  const { bloomCols, leafCol, isFoliageOnly } = floralPaletteFor(next);
   petals.forEach((el, k) => {
     if (el.parentElement !== target) target.append(el);
     el.getAnimations().forEach(a => a.cancel());
-    let bloomColor = mixed[next]?.[k % 3] || products[next][4];
-    if (rgbToHsl(...hexToRgb(bloomColor))[2] > 0.88) bloomColor = '#d8dec8';
-    el.style.setProperty('--bloom', bloomColor);
-    const wave = k >= 12 ? 1 : 0;
-    const phase = k * 2.4;
-    const scale = 0.34 + 0.54 * ((k * 17) % 29) / 29;
-    el.style.top = (34 + wave * 12 + 15 * Math.sin(phase)) + '%';
+
+    const isBack = k < 9, isFront = k >= 19;
+    const asLeaf = isFoliageOnly ? (k % 5 !== 0) : (k % 3 === 0);
+    el.classList.toggle('is-leaf', asLeaf);
+    el.classList.toggle('is-wide', !asLeaf && k % 2 === 1);
+    el.style.setProperty('--bloom', bloomCols[k % bloomCols.length]);
+    el.style.setProperty('--leaf-col', leafCol);
+
+    const blurPx = isFront
+      ? (5.5 + ((k * 13) % 40) / 10)
+      : isBack
+        ? (3.8 + ((k * 11) % 26) / 10)
+        : (1.5 + ((k * 7) % 18) / 10);
+    el.style.setProperty('--blur', blurPx.toFixed(1) + 'px');
+
+    const wave = k >= 14 ? 1 : 0;
+    const phase = k * 2.35;
+    const scale = isFront
+      ? 0.92 + 0.52 * ((k * 17) % 23) / 23
+      : isBack
+        ? 0.36 + 0.28 * ((k * 19) % 29) / 29
+        : 0.56 + 0.42 * ((k * 13) % 27) / 27;
+    const peakOp = isFront ? 0.72 : isBack ? 0.58 : 0.80;
+
+    el.style.top = (28 + wave * 14 + 19 * Math.sin(phase)) + '%';
     const frames = Array.from({ length: 17 }, (_, j) => {
       const t = j / 16;
-      const angle = phase * 57 + dir * t * (220 + 84 * Math.cos(phase));
-      const flutter = Math.sin(t * 9 + phase);
-      const x = (0.5 - t) * dir * 138;
-      const y = (wave ? -1 : 1) * 11 * Math.sin(5.2 * t + 0.65) + flutter * (3 + scale * 8) + (t - 0.5) * 7;
+      const angle = phase * 57 + dir * t * (215 + 88 * Math.cos(phase));
+      const flutter = Math.sin(t * 8.5 + phase);
+      const speed = isFront ? 156 : isBack ? 122 : 138;
+      const x = (0.5 - t) * dir * speed;
+      const y = (wave ? -1 : 1) * 12 * Math.sin(5.0 * t + 0.65) + flutter * (3 + scale * 7.5) + (t - 0.5) * 8;
       return {
         offset: t,
-        opacity: Math.min(0.88, t * 5.5, (1 - t) * 5.5),
-        transform: 'translate3d(' + x + 'vw,' + y + 'vh,0) rotate(' + angle + 'deg) rotateY(' + (flutter * 70) + 'deg) scale(' + scale + ')'
+        opacity: Math.min(peakOp, t * 5.2, (1 - t) * 5.2),
+        transform: 'translate3d(' + x + 'vw,' + y + 'vh,0) rotate(' + angle + 'deg) rotateY(' + (flutter * 68) + 'deg) scale(' + scale + ')'
       };
     });
     el.animate(frames, {
-      duration: 620 + (k * 53) % 280,
-      delay: wave * 140 + (k * 29) % 120,
+      duration: (isFront ? 560 : 660) + (k * 53) % 290,
+      delay: wave * 130 + (k * 29) % 125,
       easing: 'cubic-bezier(.24,.32,.64,.95)'
     });
   });
@@ -449,6 +543,8 @@ function showRoute() {
   detail.style.setProperty('--d-ink', pal.ink);
   detail.style.setProperty('--d-muted', pal.muted);
   showcase.classList.toggle('sq-asset', k >= 56);
+  updateBokeh(showcase, k, stageBokehSpecs);
+  if (k === 2) updateBokeh(viewer, 2, stageBokehSpecs);
 
   dname.textContent = name;
   dcopy.textContent = desc;
