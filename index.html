@@ -1,0 +1,222 @@
+<!doctype html>
+<html lang="tr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Florist Bey · Çiçek ve Bitki Koleksiyonu</title>
+  <meta name="description" content="Florist Bey 100 parçalık seçkin çiçek buketleri, saksı çiçekleri, kaktüs, sukulent, salon bitkileri ve vazo aranjmanları koleksiyonu.">
+  <meta name="theme-color" content="#fcf9f4">
+  <meta property="og:title" content="Florist Bey · Çiçek ve Bitki Koleksiyonu">
+  <meta property="og:description" content="100 parçalık butik çiçek buketleri, salon bitkileri ve vazo aranjmanları.">
+  <meta property="og:type" content="website">
+  <meta property="og:url" content="https://asgilerovasns.github.io/florist-bey/">
+  <meta property="og:image" content="https://asgilerovasns.github.io/florist-bey/images/01-kirmizi-guller.webp">
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='16' fill='%233b1724'/%3E%3Cpath d='M32 54V36Q15 35 13 15Q30 18 32 36Q34 18 51 15Q49 35 32 36M23 19Q25 11 32 7Q39 11 41 19M32 51Q28 41 15 40Q22 50 32 51Q36 41 49 40Q42 50 32 51' fill='none' stroke='%23fce8da' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;1,400;1,500&family=Plus+Jakarta+Sans:wght@400;500;600&display=swap">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <div id="intro" role="button" tabindex="0" aria-label="Girişi geç" onclick="reveal()">
+    <svg width="78" viewBox="0 0 100 110" stroke="currentColor" stroke-width="1.25" fill="none" aria-hidden="true">
+      <path d="M50 108V66Q12 64 8 19Q46 25 50 66Q56 25 92 19Q86 63 50 66M31 28Q35 12 50 2Q65 12 69 28M50 102Q41 78 12 77Q27 100 50 102Q56 79 88 77Q72 100 50 102"/>
+    </svg>
+    <div class="serif">Florist Bey</div>
+    <small>ÇİÇEK VE BİTKİ KOLEKSİYONU</small>
+  </div>
+
+  <main id="hero">
+    <header>
+      <button class="logo" onclick="go(0)" aria-label="Florist Bey ana vitrin">Florist<span>BEY</span></button>
+      <nav aria-label="Kategoriler">
+        <button onclick="go(0)">Buketler</button>
+        <button onclick="go(20)">Saksı Çiçekleri</button>
+        <button onclick="go(24)">Mini Kaktüsler</button>
+        <button onclick="go(28)">Sukulentler</button>
+        <button onclick="go(32)">Salon Bitkileri</button>
+        <button onclick="go(40)">Vazolu Çiçekler</button>
+      </nav>
+      <div class="controls">
+        <button id="favs" class="favBtn" onclick="browse(5)" aria-label="Favorilerim">♡ 0</button>
+        <button class="pill" onclick="browse(0)">Koleksiyon ↓</button>
+      </div>
+    </header>
+
+    <div class="haze left" aria-hidden="true"></div>
+    <div class="haze" aria-hidden="true"></div>
+    <div id="stage"></div>
+
+    <section id="copy" aria-live="polite">
+      <div class="metaLine"><span id="label"></span><span id="heroBadge" hidden></span></div>
+      <h1 id="nameEl"></h1>
+      <p id="description"></p>
+      <div class="controls">
+        <button class="solid" id="heroAction" onclick="visit(index)">Ürünü incele ↗</button>
+        <button class="round" id="heart" aria-label="Favoriye ekle" onclick="toggle(index)">♡</button>
+      </div>
+    </section>
+
+    <div id="mobileTypes" role="tablist" aria-label="Kategoriler">
+      <button onclick="go(0)">Buketler</button>
+      <button onclick="go(20)">Saksı</button>
+      <button onclick="go(24)">Mini Kaktüs</button>
+      <button onclick="go(28)">Sukulent</button>
+      <button onclick="go(32)">Salon Bitkileri</button>
+      <button onclick="go(40)">Vazolu Çiçekler</button>
+    </div>
+
+    <div id="rail" aria-label="Ürün vitrini"></div>
+
+    <footer>
+      <div class="page">
+        <em id="counter">01</em>
+        <span><b id="progress"></b></span>
+        <small>100</small>
+      </div>
+      <button class="footLink" onclick="browse(0)">↓ Tüm koleksiyon</button>
+      <div class="controls">
+        <button class="round" aria-label="Önceki ürün" onclick="go(index-1)">←</button>
+        <button class="round" aria-label="Sonraki ürün" onclick="go(index+1)">→</button>
+      </div>
+    </footer>
+  </main>
+
+  <section id="catalog" aria-labelledby="catalogTitle">
+    <div class="catHead">
+      <div>
+        <div class="catKicker"><span>Florist Bey</span><span class="dot">·</span><span id="resultCount">100 tasarım</span></div>
+        <h2 id="catalogTitle">Koleksiyon</h2>
+      </div>
+      <div class="searchWrap">
+        <svg class="searchIcon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
+        <input id="q" type="search" placeholder="Çiçek, bitki veya renk ara" aria-label="Çiçek veya bitki ara">
+        <button id="clearSearch" type="button" aria-label="Aramayı temizle" hidden>×</button>
+      </div>
+    </div>
+
+    <div id="filters" class="filters" role="group" aria-label="Koleksiyon filtreleri"></div>
+    <div id="grid"></div>
+
+    <footer class="end">
+      <div class="endBrand">
+        <button class="logo" onclick="scrollTo({top:0,behavior:'smooth'})">Florist<span>BEY</span></button>
+        <p id="storeMeta">Aynı gün özenli teslimat · Her gün 09:00 – 21:00</p>
+      </div>
+      <p class="endNote">Görseller konsept tasarımlardır. Mevsim çiçekleri, renk tonu ve özel not tercihlerini talebine ekleyebilirsin.</p>
+      <div class="endActions">
+        <button class="pill" id="footerWa" onclick="openWhatsAppGeneral()">WhatsApp ile ulaş</button>
+        <button class="footLink" onclick="scrollTo({top:0,behavior:'smooth'})">Başa dön ↑</button>
+      </div>
+    </footer>
+  </section>
+
+  <section id="detail" hidden aria-label="Ürün detayı">
+    <div class="line dh">
+      <button class="back" onclick="leaveDetail()">← Koleksiyona dön</button>
+      <button class="logo" onclick="leaveDetail()">Florist<span>BEY</span></button>
+      <div class="controls">
+        <button id="shareLink" class="round sm" onclick="copyCurrentLink()" aria-label="Ürün bağlantısını kopyala" title="Bağlantıyı kopyala">
+          <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"/><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"/></svg>
+        </button>
+        <button id="dlove" class="round sm" onclick="toggle(selected);detailHeart()" aria-label="Favoriye ekle">♡</button>
+      </div>
+    </div>
+
+    <div class="layout">
+      <div id="showcase">
+        <div class="aura" aria-hidden="true"></div>
+        <div id="bundle"></div>
+        <canvas id="bloom3d" tabindex="0" aria-label="Stilize 3D buket modeli, sürükleyerek ya da yön tuşlarıyla döndür"></canvas>
+        <span id="countBadge"></span>
+        <button id="mode" type="button">Stilize 3D</button>
+        <div class="tools">
+          <button id="closer" type="button" aria-label="Yakınlaştır">+</button>
+          <button id="spin" type="button" aria-label="Görünümü sıfırla">↺</button>
+        </div>
+        <div id="hint3d">↔ Sürükleyerek çevir</div>
+      </div>
+
+      <div class="choices">
+        <div id="serial"></div>
+        <h2 id="dname"></h2>
+        <p id="dcopy"></p>
+
+        <div class="line chooseHead">
+          <strong id="tierHeading">Buket dolgunluğu</strong>
+          <span id="summary"></span>
+        </div>
+        <div id="tiers"></div>
+        <p id="contents"></p>
+
+        <div id="careGrid" class="careGrid"></div>
+
+        <div class="ctaRow">
+          <button class="solid" id="personal" onclick="customize(selected)">Sipariş talebi oluştur</button>
+          <button class="tonal" id="directWa" onclick="openWhatsAppItem()">WhatsApp’tan sor</button>
+        </div>
+
+        <p class="fine" id="fineNote"></p>
+
+        <div class="line related">
+          <button id="prevRel" onclick="visit((selected+products.length-1)%products.length,true)">← Önceki</button>
+          <button id="nextRel" onclick="visit((selected+1)%products.length,true)">Sonraki →</button>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <dialog id="order" aria-labelledby="orderName">
+    <div class="line dialogTop">
+      <span class="dialogKicker">Hediyeni Kişiselleştir</span>
+      <button class="round sm" onclick="order.close()" aria-label="Kapat">×</button>
+    </div>
+
+    <div class="dialogSummary">
+      <div id="portrait"></div>
+      <div>
+        <h2 id="orderName"></h2>
+        <p id="orderCat"></p>
+      </div>
+    </div>
+
+    <div class="formGrid">
+      <label>
+        <span id="optionLabel">Buket dolgunluğu</span>
+        <select id="size"></select>
+      </label>
+      <label>
+        <span>Özel istek veya teslimat</span>
+        <input id="requestEl" placeholder="Tarih, renk tonu veya paketleme">
+      </label>
+    </div>
+
+    <div class="quickChips" aria-label="Hızlı not ekle">
+      <button type="button" onclick="addChip('Aynı gün teslimat')">+ Aynı gün teslimat</button>
+      <button type="button" onclick="addChip('Hediye notu eklensin')">+ Hediye notlu</button>
+      <button type="button" onclick="addChip('Pastel kâğıt tercihi')">+ Pastel kâğıt</button>
+    </div>
+
+    <label>
+      <span class="labelRow"><span>Kart mesajı</span><em id="noteCount">0 / 200</em></span>
+      <input id="note" maxlength="200" placeholder="İyi ki varsın…">
+    </label>
+
+    <label>
+      <span>Hazır talep metni</span>
+      <textarea id="message" rows="4" readonly></textarea>
+    </label>
+
+    <div class="dialogActions">
+      <button class="solid" id="waSendBtn" type="button" onclick="sendWhatsAppFromDialog()">WhatsApp ile gönder</button>
+      <button class="tonal" id="sendBtn" type="button" onclick="copyRequest()">Metni kopyala</button>
+    </div>
+    <p class="dialogFine">Fiyat ve stok teyidi için metni doğrudan WhatsApp’tan iletebilir veya kopyalayabilirsin.</p>
+  </dialog>
+
+  <div id="toast" role="status" aria-live="polite" hidden></div>
+
+  <script src="catalog.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>
