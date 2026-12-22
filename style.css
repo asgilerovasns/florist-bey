@@ -230,10 +230,11 @@ nav button.current::after, #mobileTypes button.current::after {
   color: var(--ink-soft);
 }
 
-#stage { position: absolute; inset: 0; pointer-events: none; z-index: 2; }
+#stage { position: absolute; inset: 0; pointer-events: none; }
 .product {
   position: absolute;
   inset: 10% 7% 22% 43%;
+  z-index: 2;
   mix-blend-mode: multiply;
   pointer-events: auto;
   cursor: pointer;
